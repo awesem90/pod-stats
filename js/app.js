@@ -58,7 +58,7 @@ function render() {
   const st = stats(r.screen === 'overview' ? 'all' : rangeFor(r.screen));
   let body, title = '';
   if (r.screen === 'player') {
-    const name = r.name || (st.players.some(p => p.name === state.player) ? state.player : st.players[0]?.name);
+    const name = r.name || (st.players.some(p => p.name === state.player) ? state.player : st.players.map(p => p.name).sort((a, b) => a.localeCompare(b))[0]);
     if (name && name !== state.player) { state.player = name; pref.set('player', name); }
     body = profile(st, name); title = name;
   } else if (r.screen === 'plays') {

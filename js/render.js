@@ -301,7 +301,7 @@ export function tidbits(st) {
 // ---------- Player profile ----------
 export function profile(st, name) {
   const p = st.players.find(x => norm(x.name) === norm(name));
-  const switcher = `<nav class="switcher">${st.players.map(x => `<a href="${playerHref(x.name)}" class="${p && x.name === p.name ? 'active' : ''}">${esc(x.name)}</a>`).join('')}</nav>`;
+  const switcher = `<nav class="switcher">${st.players.slice().sort((a, b) => a.name.localeCompare(b.name)).map(x => `<a href="${playerHref(x.name)}" class="${p && x.name === p.name ? 'active' : ''}">${esc(x.name)}</a>`).join('')}</nav>`;
   if (!p) return `<div class="page">${switcher}<p class="small">${esc(name || '')} played no games in this edition.</p></div>`;
 
   const decks = [...p.decks.values()].map(d => ({ ...d, rate: pct(d.wins, d.games), exact: d.wins / d.games }))
@@ -315,7 +315,6 @@ export function profile(st, name) {
 
   const facts = [
     ['Games', p.games],
-    ['Wins', `${p.wins} (pod average ${dec1(st.avgWinsPerPlayer)})`],
     ['Went first', p.starts ? `${p.starts}×, won ${p.startWins} of those (${pct(p.startWins, p.starts)}%)` : '—'],
     ['Average game length', p.avgMinutes ? `${fmtMinutes(p.avgMinutes)}${p.rounds.length ? ` (${dec1(p.avgRounds)} rounds)` : ''}` : '—'],
     ['Average rounds per win', p.winRounds ? dec1(p.winRounds) : '—'],
@@ -339,7 +338,7 @@ export function profile(st, name) {
       <article class="lead-story">
         <p class="kicker">Player profile · ${p.rank ? 'rank ' + two(p.rank) : `unranked (fewer than ${st.minGames} games)`}</p>
         <h1 class="headline">${esc(p.name)}</h1>
-        <p class="deck">A ${p.rate}% win rate ${scope(st)}, current streak ${fmtStreak(p.streak)}${since ? `. Playing since ${monthYear(since)}` : ''}.</p>
+        ${since ? `<p class="deck">Playing since ${monthYear(since)}.</p>` : ''}
         <dl class="facts wide">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
         ${sectionHead('Decks')}
         <table class="agate">
