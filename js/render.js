@@ -265,8 +265,14 @@ export function tidbits(st) {
 
     <section class="tidbits-top">
       <section class="col">
-        ${sectionHead('Standings')}
-        ${standingsTable(st)}
+        ${sectionHead('Card of the Match')}
+        <p class="small">The ten cards voted card of the match most often. Ties go to the most recent vote.</p>
+        ${st.cotm.length ? `<table class="agate cotm-table">
+          <thead><tr><th>#</th><th class="l">Card</th><th title="Times voted card of the match">Times</th><th>Last</th></tr></thead>
+          <tbody>${st.cotm.map((c, i) => { const info = card(c.name); return `<tr><td>${i + 1}</td>
+            <td class="l">${info?.uri ? `<a class="scry" href="${esc(info.uri)}" target="_blank" rel="noopener">${esc(c.name)}</a>` : esc(c.name)}</td>
+            <td class="b">${c.times}</td><td>${shortDate(c.last)} ${c.last.slice(2, 4)}</td></tr>`; }).join('')}</tbody>
+        </table>` : '<p class="small">No card of the match recorded in this edition yet.</p>'}
         ${colours.colours}
         ${sectionHead('Key figures')}
         <dl class="facts pairs">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
@@ -280,7 +286,11 @@ export function tidbits(st) {
 
     ${odd}
 
-    <section class="three two">
+    <section class="three">
+      <section class="col">
+        ${sectionHead('Player standings')}
+        ${standingsTable(st)}
+      </section>
       ${matrix}
       <section class="col">
         ${sectionHead('The deck or the player?')}
@@ -296,6 +306,16 @@ export function tidbits(st) {
       ${strong}
     </section>
   </div>`;
+}
+
+// "3 days (last play 12-11-26)", counted from today; the date as DD-MM-YY.
+function lastPlayed(iso) {
+  if (!iso) return '—';
+  const [y, m, d] = iso.split('-').map(Number);
+  const now = new Date();
+  const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 864e5);
+  const ago = days <= 0 ? 'today' : days === 1 ? '1 day ago' : `${days} days ago`;
+  return `${ago} (last play ${String(d).padStart(2, '0')}-${String(m).padStart(2, '0')}-${String(y).slice(2)})`;
 }
 
 // ---------- Player profile ----------
@@ -318,6 +338,7 @@ export function profile(st, name) {
     ['Went first', p.starts ? `${p.starts}×, won ${p.startWins} of those (${pct(p.startWins, p.starts)}%)` : '—'],
     ['Average game length', p.avgMinutes ? `${fmtMinutes(p.avgMinutes)}${p.rounds.length ? ` (${dec1(p.avgRounds)} rounds)` : ''}` : '—'],
     ['Average rounds per win', p.winRounds ? dec1(p.winRounds) : '—'],
+    ['Last played', lastPlayed(st.lastPlayed[p.name])],
     ['Fastest win', p.fastest ? `${rounds(p.fastest.rounds)}, ${shortDate(p.fastest.date)}` : '—'],
     ['Best deck', best ? `${esc(best.name)} (${best.rate}%)` : '—'],
     ['Universes Beyond Commander', `${p.ubGames} of ${plural(p.games, 'game')} (${pct(p.ubGames, p.games)}%)`],

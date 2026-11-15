@@ -225,6 +225,9 @@ export function computeStats(allGames, { range, season }) {
     oddities: oddities(games, avg),
     colourStandings: colourStandings(games),
     ub: universesBeyond(games),
+    cotm: cardsOfTheMatch(games),
+    // Each player's most recent game, over all games whatever the edition.
+    lastPlayed: Object.fromEntries(allGames.flatMap(g => g.seats.map(s => [s.player, g.date]))),
   };
 }
 
@@ -385,4 +388,17 @@ function universesBeyond(games) {
   }));
   const [topName, topGames] = Object.entries(cmd).sort((a, b) => b[1] - a[1])[0] || [null, 0];
   return { seats, ub, share: pct(ub, seats), ubWins, rate: pct(ubWins, ub), restRate: pct(restWins, seats - ub), topName, topGames };
+}
+
+// ----- Card of the Match: the ten most-voted cards; ties go to the most recently voted -----
+function cardsOfTheMatch(games, limit = 10) {
+  const cards = {};
+  games.forEach((g, i) => {
+    if (!g.card) return;
+    const c = cards[g.card] ||= { name: g.card, times: 0, last: '', order: 0 };
+    c.times++;
+    c.last = g.date;
+    c.order = i;   // games are in date order, so a higher index is a later game
+  });
+  return Object.values(cards).sort((a, b) => b.times - a.times || b.order - a.order).slice(0, limit);
 }
