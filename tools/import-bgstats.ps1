@@ -25,12 +25,15 @@ $locations = @{}; $j.locations | ForEach-Object { $locations[[int]$_.id] = $_.na
 # "A & B" and "A with Background" are two cards; everything else is one card name.
 function Split-Commander([string]$role) { @($role -split '\s+&\s+|\s+with\s+' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) }
 
+# Card of the Match votes too short for Scryfall to pin down, mapped to the card the pod meant.
+$CardAliases = @{ 'karlov' = 'Karlov of the Ghost Council' }
+
 $plays = @()
 foreach ($p in ($j.plays | Where-Object { $_.gameRefId -eq $game.id -and -not $_.ignored } | Sort-Object playDate)) {
   $seats = @($p.playerScores)
   if (-not ($seats | Where-Object { $_.role })) { continue }   # Draft and other games without commanders
   $cotm = $null
-  if ($p.comments -match '(?im)^\s*cotm\s*:\s*(.+?)\s*$') { $cotm = $Matches[1] }
+  if ($p.comments -match '(?im)^\s*cotm\s*:\s*(.+?)\s*$') { $cotm = $Matches[1]; if ($CardAliases[$cotm.ToLower()]) { $cotm = $CardAliases[$cotm.ToLower()] } }
   $plays += [ordered]@{
     id       = $p.uuid
     date     = $p.playDate.Substring(0, 10)
