@@ -294,3 +294,9 @@ a.scry:hover { text-decoration-color: var(--ink); }
 @media (max-width: 520px) { .facts.pairs { grid-template-columns: minmax(0, 1fr) auto; } .facts.pairs dd { padding-right: 0; } .facts.pairs dt:nth-of-type(2n) { padding-left: 0; border-left: 0; } }
 /* Universes Beyond facts: labels keep a fair share of the width, long values wrap */
 .facts.ub { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); }
+
+/* A whole picture (e.g. a comic strip): shown uncropped and in colour, without the halftone screen. */
+.report .photo.full .halftone, .report.wide .report-body > .photo.full .halftone { aspect-ratio: auto; }
+.photo.full .halftone img { height: auto; object-fit: contain; filter: sepia(0.1) contrast(1.02); mix-blend-mode: normal; }
+.photo.full .halftone:hover img { filter: none; }
+.photo.full .halftone::after { display: none; }
