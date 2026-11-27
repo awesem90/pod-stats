@@ -409,10 +409,10 @@ export function commanders(st) {
     <p class="deck">The ${shown.length} commanders with at least ${plural(CONFIG.minCommanderTableGames, 'game')} ${scope(st)}, ranked by win rate. Ties go to the deck played most.${hidden ? ` ${plural(hidden, 'commander')} with fewer games ${hidden === 1 ? 'is' : 'are'} left out.` : ''}</p>
     <table class="agate commanders-table">
       <thead><tr><th>#</th><th class="thumb-cell"></th><th class="l">Commander and pilots</th><th title="Games">G</th><th title="Wins">W</th><th>%</th>
-        <th title="Average game time">Time</th><th class="opt" title="Average rounds">Rnd</th><th class="opt" title="Fastest win, in rounds">Fastest</th></tr></thead>
+        <th title="Average game time">AVG Time</th><th class="opt" title="Average rounds">Rnd</th><th class="opt" title="Fastest win, in rounds">Fastest</th></tr></thead>
       <tbody>${rows || '<tr><td colspan="9">No commanders in this edition.</td></tr>'}</tbody>
     </table>
-    <p class="agate-note">G = games, W = wins, Time = average game length, Rnd = average rounds, Fastest = fastest win in rounds. Pod average: ${dec1(st.avg)}%.</p>
+    <p class="agate-note">G = games, W = wins, AVG Time = average game length, Rnd = average rounds, Fastest = fastest win in rounds. Pod average: ${dec1(st.avg)}%.</p>
     ${matchupTable(st)}
   </div>`;
 }
@@ -438,7 +438,7 @@ function matchupTable(st) {
   return `<section class="matchups">
     ${sectionHead('The Most Played, and Who They Fear', '<span class="small">top 10 by games</span>')}
     <table class="agate matchups-table">
-      <thead><tr><th>#</th><th class="l">Commander</th><th title="Games">G</th><th class="opt" title="Wins">W</th><th>%</th><th class="opt" title="Average game time">Time</th>
+      <thead><tr><th>#</th><th class="l">Commander</th><th title="Games">G</th><th class="opt" title="Wins">W</th><th>%</th><th class="opt" title="Average game time">AVG Time</th>
         <th class="l">Arch-nemesis</th><th class="l">Best chance against</th></tr></thead>
       <tbody>${rows}</tbody>
     </table>
