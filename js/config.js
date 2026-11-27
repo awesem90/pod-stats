@@ -18,7 +18,7 @@ export const CONFIG = {
   season: 'auto',           // a year like 2026, or 'auto' = the latest year with games
   minGamesShare: 0.25,      // a rank needs at least this share of the edition's games
   minCommanderGames: 3,     // "Commanders above average" threshold
-  minMatchupGames: 2,       // shared games a commander needs with an opponent for "best chance against"
+  minMatchupGames: 1,       // shared games a commander needs with an opponent for "best chance against"
   lastN: 10,                // the "Last N" edition
   frontPageArticles: 12,    // how many of the newest articles the front page shows
 
