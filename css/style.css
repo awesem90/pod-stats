@@ -166,6 +166,13 @@ blockquote::before { content: '\201C'; } blockquote::after { content: '\201D'; }
 .thumb-cell { width: 76px; }
 .thumb { width: 68px; height: 46px; }
 .cmd-name { font-family: var(--head); font-weight: 700; font-size: 16px; }
+.nowrap { white-space: nowrap; }
+.matchups-table { margin-bottom: 4px; }
+.matchups-table td { vertical-align: middle; padding-top: 7px; padding-bottom: 7px; }
+.matchups-table .matchup { font-size: 14px; }
+.matchups-table .foe { display: block; font-family: var(--head); font-weight: 700; }
+.matchups-table .small { display: block; font-size: 12.5px; font-style: italic; color: var(--ink-3); }
+.matchups { margin-top: 28px; }
 .pilots { display: block; font-size: 13px; font-style: italic; color: var(--ink-3); }
 
 /* ---------- Results ---------- */

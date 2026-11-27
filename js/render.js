@@ -394,6 +394,7 @@ export function commanders(st) {
       <td class="l"><a class="cmd-name" href="${esc(thumb?.uri || '#/commanders')}" target="_blank" rel="noopener">${esc(c.name)}</a> ${mana(c.colors)}
         <span class="pilots">${c.pilotList.map(p => `<a href="${playerHref(p.name)}">${esc(p.name)}</a>${c.pilotList.length > 1 ? ` (${p.wins}/${p.games})` : ''}`).join(', ')}</span></td>
       <td>${c.games}</td><td>${c.wins}</td><td class="b">${c.rate}</td>
+      <td class="nowrap">${c.minutes.length ? fmtMinutes(c.avgMinutes) : '—'}</td>
       <td class="opt">${c.rounds.length ? dec1(c.avgRounds) : '—'}</td>
       <td class="opt">${c.fastest ? c.fastest.rounds : '—'}</td>
     </tr>`;
@@ -405,11 +406,41 @@ export function commanders(st) {
     <p class="deck">All ${st.commanders.length} commanders played ${scope(st)}, ranked by win rate. Ties go to the deck played most.</p>
     <table class="agate commanders-table">
       <thead><tr><th>#</th><th class="thumb-cell"></th><th class="l">Commander and pilots</th><th title="Games">G</th><th title="Wins">W</th><th>%</th>
-        <th class="opt" title="Average rounds">Rnd</th><th class="opt" title="Fastest win, in rounds">Fastest</th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="8">No commanders in this edition.</td></tr>'}</tbody>
+        <th title="Average game time">Time</th><th class="opt" title="Average rounds">Rnd</th><th class="opt" title="Fastest win, in rounds">Fastest</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="9">No commanders in this edition.</td></tr>'}</tbody>
     </table>
-    <p class="agate-note">G = games, W = wins, Rnd = average rounds, Fastest = fastest win in rounds. Pod average: ${dec1(st.avg)}%.</p>
+    <p class="agate-note">G = games, W = wins, Time = average game length, Rnd = average rounds, Fastest = fastest win in rounds. Pod average: ${dec1(st.avg)}%.</p>
+    ${matchupTable(st)}
   </div>`;
+}
+
+// An opposing commander in a matchup cell: short name (full name on hover) and the count behind it.
+const foe = (t, n, verb) => t
+  ? `<span class="foe" title="${esc(t.name)}">${esc(shortName(t.parts))}</span><span class="small">${verb} ${n} of ${t.games}</span>`
+  : '—';
+
+// The ten most-played commanders, with the opponent that beats them most and the one they beat best.
+function matchupTable(st) {
+  const list = st.mostPlayedCommanders;
+  if (!list.length) return '';
+  const rows = list.map((c, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td class="l"><span class="cmd-name">${esc(shortName(c.parts))}</span> ${mana(c.colors)}</td>
+      <td>${c.games}</td><td class="opt">${c.wins}</td><td class="b">${c.rate}</td>
+      <td class="nowrap opt">${c.minutes.length ? fmtMinutes(c.avgMinutes) : '—'}</td>
+      <td class="l matchup">${foe(c.nemesis, c.nemesis?.losses, 'lost')}</td>
+      <td class="l matchup">${foe(c.prey, c.prey?.wins, 'won')}</td>
+    </tr>`).join('');
+  return `<section class="matchups">
+    ${sectionHead('The Most Played, and Who They Fear', '<span class="small">top 10 by games</span>')}
+    <table class="agate matchups-table">
+      <thead><tr><th>#</th><th class="l">Commander</th><th title="Games">G</th><th class="opt" title="Wins">W</th><th>%</th><th class="opt" title="Average game time">Time</th>
+        <th class="l">Arch-nemesis</th><th class="l">Best chance against</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <p class="agate-note">Arch-nemesis: the opposing commander that won most often when both were at the table. Best chance against: the opposing commander this one beat in the largest share of their games together (at least ${plural(CONFIG.minMatchupGames, 'shared game')}). “Lost 2 of 3” means they met three times and the opponent won two of those games. Samples are small, so read the counts, not just the names.</p>
+  </section>`;
 }
 
 // ---------- All games ----------

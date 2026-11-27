@@ -91,9 +91,10 @@ export function computeStats(allGames, { range, season }) {
       d.games++; if (s.win) d.wins++;
       p.decks.set(s.commander, d);
 
-      const c = C.get(s.commander) || { name: s.commander, parts: s.parts, colors: s.colors, games: 0, wins: 0, pilots: new Map(), rounds: [], winList: [], last: '' };
+      const c = C.get(s.commander) || { name: s.commander, parts: s.parts, colors: s.colors, games: 0, wins: 0, pilots: new Map(), rounds: [], minutes: [], winList: [], last: '' };
       c.games++; if (s.win) { c.wins++; c.winList.push(win); }
       if (g.rounds) c.rounds.push(g.rounds);
+      if (g.minutes) c.minutes.push(g.minutes);
       c.last = g.date;
       const pl = c.pilots.get(s.player) || { name: s.player, games: 0, wins: 0 };
       pl.games++; if (s.win) pl.wins++;
@@ -164,12 +165,14 @@ export function computeStats(allGames, { range, season }) {
     ...c,
     rate: pct(c.wins, c.games), exact: c.games ? c.wins / c.games * 100 : 0,
     avgRounds: mean(c.rounds),
+    avgMinutes: Math.round(mean(c.minutes)),
     fastest: fastest(c.winList),
     pilotList: [...c.pilots.values()].sort((a, b) => b.games - a.games || a.name.localeCompare(b.name)),
   })).sort((a, b) => b.exact - a.exact || b.games - a.games || a.name.localeCompare(b.name));
   commanders.forEach((c, i) => { c.rank = i + 1; });
   const strong = commanders.filter(c => c.games >= CONFIG.minCommanderGames && c.exact > avg);
   const shared = commanders.filter(c => c.pilots.size >= 2).sort((a, b) => b.games - a.games);
+  const mostPlayedCommanders = commanderMatchups(games, commanders);
 
   // ----- Rivalry matrix -----
   const names = players.map(p => p.name);
@@ -223,7 +226,7 @@ export function computeStats(allGames, { range, season }) {
 
   return {
     season, range, games, seasonGames, allGames, avg, players, ranked: players.filter(p => p.qualified), minGames, names, commanders, strong, shared, matrix, rivalries, together,
-    seats, wins, longest, firstSeen,
+    seats, wins, longest, firstSeen, mostPlayedCommanders,
     uniqueCommanders: commanders.length,
     avgSeats: games.length ? seats / games.length : 0,
     avgWinsPerPlayer: players.length ? wins / players.length : 0,
@@ -244,6 +247,41 @@ export function computeStats(allGames, { range, season }) {
       return Object.fromEntries(Object.entries(r).map(([n, l]) => [n, bestStreakOf(l)]));
     })(),
   };
+}
+
+// ----- Most-played commanders, each with its arch-nemesis and its easiest opponent -----
+// Every pair of commanders that shared a table counts; the same commander on two seats is skipped.
+// Arch-nemesis: the opposing commander that beat this one most often (ties: higher share of the
+// shared games, then fewer shared games, then the most recent). Best chance: the opposing commander
+// this one beat in the largest share of at least CONFIG.minMatchupGames shared games (ties: more wins,
+// then more shared games, then the most recent). Either is null when no game qualifies.
+function commanderMatchups(games, commanders, limit = 10) {
+  const vs = new Map(); // commander -> Map(opponent -> { name, parts, games, wins, losses, last })
+  games.forEach((g, i) => g.seats.forEach(s => {
+    if (!s.commander) return;
+    const row = vs.get(s.commander) || new Map();
+    vs.set(s.commander, row);
+    g.seats.forEach(o => {
+      if (o === s || !o.commander || o.commander === s.commander) return;
+      const t = row.get(o.commander) || { name: o.commander, parts: o.parts, games: 0, wins: 0, losses: 0, last: 0 };
+      t.games++; t.last = i;
+      if (s.win) t.wins++;
+      if (o.win) t.losses++;   // the opponent won the game this commander was in
+      row.set(o.commander, t);
+    });
+  }));
+  const minGames = CONFIG.minMatchupGames;
+  return commanders.slice()
+    .sort((a, b) => b.games - a.games || b.wins - a.wins || b.last.localeCompare(a.last) || a.name.localeCompare(b.name))
+    .slice(0, limit)
+    .map(c => {
+      const opp = [...(vs.get(c.name)?.values() || [])];
+      const nemesis = opp.filter(t => t.losses > 0)
+        .sort((a, b) => b.losses - a.losses || b.losses / b.games - a.losses / a.games || a.games - b.games || b.last - a.last)[0] || null;
+      const prey = opp.filter(t => t.wins > 0 && t.games >= minGames)
+        .sort((a, b) => b.wins / b.games - a.wins / a.games || b.wins - a.wins || b.games - a.games || b.last - a.last)[0] || null;
+      return { ...c, nemesis, prey };
+    });
 }
 
 // ----- Oddities: funny things in the numbers, each only shown when it's actually notable -----
