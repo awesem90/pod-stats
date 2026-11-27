@@ -339,7 +339,7 @@ export function profile(st, name) {
     ['Average game length', p.avgMinutes ? `${fmtMinutes(p.avgMinutes)}${p.rounds.length ? ` (${dec1(p.avgRounds)} rounds)` : ''}` : '—'],
     ['Average rounds per win', p.winRounds ? dec1(p.winRounds) : '—'],
     ['Last played', lastPlayed(st.lastPlayed[p.name])],
-    ['Longest win streak', p.bestStreak ? plural(p.bestStreak, 'win') + ' in a row' : '—'],
+    ['Longest win streak ever', st.bestStreakEver[p.name] ? plural(st.bestStreakEver[p.name], 'win') + ' in a row' : '—'],
     ['Fastest win', p.fastest ? `${rounds(p.fastest.rounds)}, ${shortDate(p.fastest.date)}` : '—'],
     ['Best deck', best ? `${esc(best.name)} (${best.rate}%)` : '—'],
     ['Universes Beyond Commander', `${p.ubGames} of ${plural(p.games, 'game')} (${pct(p.ubGames, p.games)}%)`],

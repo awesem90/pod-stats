@@ -237,6 +237,12 @@ export function computeStats(allGames, { range, season }) {
     cotm: cardsOfTheMatch(games),
     // Each player's most recent game, over all games whatever the edition.
     lastPlayed: Object.fromEntries(allGames.flatMap(g => g.seats.map(s => [s.player, g.date]))),
+    // Each player's longest win streak ever, over all games whatever the edition.
+    bestStreakEver: (() => {
+      const r = {};
+      allGames.forEach(g => g.seats.forEach(s => (r[s.player] ||= []).push(s.win)));
+      return Object.fromEntries(Object.entries(r).map(([n, l]) => [n, bestStreakOf(l)]));
+    })(),
   };
 }
 
