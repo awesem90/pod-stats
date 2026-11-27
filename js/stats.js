@@ -34,6 +34,12 @@ const streakOf = results => {
   for (let i = results.length - 1; i >= 0 && results[i] === last; i--) n++;
   return last ? n : -n;
 };
+// Longest run of wins in a row, over the results in game order.
+const bestStreakOf = results => {
+  let run = 0, best = 0;
+  results.forEach(w => { run = w ? run + 1 : 0; best = Math.max(best, run); });
+  return best;
+};
 export const fmtStreak = s => s > 0 ? '+' + s : s < 0 ? '–' + (-s) : '0';
 const mean = list => list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0;
 
@@ -133,6 +139,7 @@ export function computeStats(allGames, { range, season }) {
       rate: pct(p.wins, p.games),
       exact: p.games ? p.wins / p.games * 100 : 0,
       streak: streakOf(p.results),
+      bestStreak: bestStreakOf(p.results),
       mainDeck,
       mainParts: mainDeck ? p.decks.get(mainDeck).parts : [],
       mainColors: mainDeck ? p.decks.get(mainDeck).colors : [],
@@ -210,7 +217,9 @@ export function computeStats(allGames, { range, season }) {
   const timed = games.filter(g => g.minutes);
   const longestGame = timed.reduce((m, g) => (!m || g.minutes > m.minutes ? g : m), null);
 
-  const longest = players.filter(p => p.streak > 0).sort((a, b) => b.streak - a.streak)[0] || null;
+  // Longest win streak anyone has had in this edition (not just a streak still running); ties share the title.
+  const bestN = Math.max(0, ...players.map(p => p.bestStreak));
+  const longest = bestN ? { streak: bestN, name: (l => l.length > 1 ? l.slice(0, -1).join(", ") + " and " + l[l.length - 1] : l[0])(players.filter(p => p.bestStreak === bestN).map(p => p.name).sort()) } : null;
 
   return {
     season, range, games, seasonGames, allGames, avg, players, ranked: players.filter(p => p.qualified), minGames, names, commanders, strong, shared, matrix, rivalries, together,
@@ -243,15 +252,6 @@ function oddities(games, avg) {
   const add = (title, text) => out.push({ title, text });
   const byPlayer = {};
   games.forEach(g => g.seats.forEach(s => (byPlayer[s.player] ||= []).push({ g, s })));
-
-  // The longest losing run anyone has had.
-  let dry = null;
-  for (const [name, list] of Object.entries(byPlayer)) {
-    let run = 0, best = 0;
-    list.forEach(({ s }) => { run = s.win ? 0 : run + 1; best = Math.max(best, run); });
-    if (!dry || best > dry.n) dry = { name, n: best };
-  }
-  if (dry && dry.n >= 6) add('The long drought', `${dry.name} once went ${dry.n} games in a row without a win — the longest dry spell in the pod.`);
 
   // Who swaps decks most, and who sticks to one.
   const habits = Object.entries(byPlayer).filter(([, l]) => l.length >= 8).map(([name, l]) => {

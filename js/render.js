@@ -202,7 +202,7 @@ export function tidbits(st) {
     ['Average rounds', st.roundGames ? dec1(st.avgRounds) : '—'],
     ['Average length', st.avgMinutes ? fmtMinutes(st.avgMinutes) : '—'],
     ['Start player wins', st.starterGames ? `${st.starterRate}%` : '—'],
-    ['Longest running streak', st.longest ? `${st.longest.streak} (${esc(st.longest.name)})` : '—'],
+    ['Longest win streak', st.longest ? `${st.longest.streak} (${esc(st.longest.name)})` : '—'],
     ['Fastest win', fw ? `${rounds(fw.rounds)} (${esc(fw.player)})` : '—'],
     ['Longest game', st.longestGame ? `${fmtMinutes(st.longestGame.minutes)} (${shortDate(st.longestGame.date)})` : '—'],
   ];
@@ -339,6 +339,7 @@ export function profile(st, name) {
     ['Average game length', p.avgMinutes ? `${fmtMinutes(p.avgMinutes)}${p.rounds.length ? ` (${dec1(p.avgRounds)} rounds)` : ''}` : '—'],
     ['Average rounds per win', p.winRounds ? dec1(p.winRounds) : '—'],
     ['Last played', lastPlayed(st.lastPlayed[p.name])],
+    ['Longest win streak', p.bestStreak ? plural(p.bestStreak, 'win') + ' in a row' : '—'],
     ['Fastest win', p.fastest ? `${rounds(p.fastest.rounds)}, ${shortDate(p.fastest.date)}` : '—'],
     ['Best deck', best ? `${esc(best.name)} (${best.rate}%)` : '—'],
     ['Universes Beyond Commander', `${p.ubGames} of ${plural(p.games, 'game')} (${pct(p.ubGames, p.games)}%)`],
