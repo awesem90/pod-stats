@@ -398,8 +398,6 @@ export function commanders(st) {
         <span class="pilots">${c.pilotList.map(p => `<a href="${playerHref(p.name)}">${esc(p.name)}</a>${c.pilotList.length > 1 ? ` (${p.wins}/${p.games})` : ''}`).join(', ')}</span></td>
       <td>${c.games}</td><td>${c.wins}</td><td class="b">${c.rate}</td>
       <td class="nowrap">${c.minutes.length ? fmtMinutes(c.avgMinutes) : '—'}</td>
-      <td class="opt">${c.rounds.length ? dec1(c.avgRounds) : '—'}</td>
-      <td class="opt">${c.fastest ? c.fastest.rounds : '—'}</td>
     </tr>`;
   }).join('');
   return `
@@ -409,10 +407,10 @@ export function commanders(st) {
     <p class="deck">The ${shown.length} commanders with at least ${plural(CONFIG.minCommanderTableGames, 'game')} ${scope(st)}, ranked by win rate. Ties go to the deck played most.${hidden ? ` ${plural(hidden, 'commander')} with fewer games ${hidden === 1 ? 'is' : 'are'} left out.` : ''}</p>
     <table class="agate commanders-table">
       <thead><tr><th>#</th><th class="thumb-cell"></th><th class="l">Commander and pilots</th><th title="Games">G</th><th title="Wins">W</th><th>%</th>
-        <th title="Average game time">AVG Time</th><th class="opt" title="Average rounds">Rnd</th><th class="opt" title="Fastest win, in rounds">Fastest</th></tr></thead>
-      <tbody>${rows || '<tr><td colspan="9">No commanders in this edition.</td></tr>'}</tbody>
+        <th title="Average game time">AVG Time</th></tr></thead>
+      <tbody>${rows || '<tr><td colspan="7">No commanders in this edition.</td></tr>'}</tbody>
     </table>
-    <p class="agate-note">G = games, W = wins, AVG Time = average game length, Rnd = average rounds, Fastest = fastest win in rounds. Pod average: ${dec1(st.avg)}%.</p>
+    <p class="agate-note">G = games, W = wins, AVG Time = average game length. Pod average: ${dec1(st.avg)}%.</p>
     ${matchupTable(st)}
   </div>`;
 }
