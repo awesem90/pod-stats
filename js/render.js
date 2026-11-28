@@ -371,7 +371,7 @@ export function profile(st, name) {
     ${switcher}
     <section class="front">
       <article class="lead-story">
-        <p class="kicker">Player profile · ${p.rank ? 'rank ' + two(p.rank) : `unranked (fewer than ${st.minGames} games)`}</p>
+        <p class="kicker">Player profile</p>
         <h1 class="headline">${esc(p.name)}</h1>
         ${since ? `<p class="deck">Playing since ${monthYear(since)}.</p>` : ''}
         <dl class="facts wide">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
