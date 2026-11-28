@@ -307,3 +307,8 @@ a.scry:hover { text-decoration-color: var(--ink); }
 .photo.full .halftone img { height: auto; object-fit: contain; filter: sepia(0.1) contrast(1.02); mix-blend-mode: normal; }
 .photo.full .halftone:hover img { filter: none; }
 .photo.full .halftone::after { display: none; }
+
+/* A newcomer's profile: just their picture, in full colour. */
+.newcomer { max-width: 720px; margin: 0 auto; }
+.newcomer .photo.full .halftone { aspect-ratio: auto; }
+.newcomer .photo.full .halftone img { filter: none; }

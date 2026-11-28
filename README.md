@@ -63,6 +63,7 @@ Put the image in `assets/articles/`, or use a Scryfall art URL. Any size works: 
 - **Front Page**: the written articles, newest on top (`data/articles.json`), closed by the statistics desk's standings story (always all games).
 - **Tidbits**: the Card of the Match top 10 (most votes, ties to the most recent), colour standings (the five colours and every exact colour combination by win rate, plus the combinations never played), oddities & curiosities (funny facts found in the stats, each shown only when notable), key figures, the player standings, the rivalry table, "deck or player?", and the commanders above the pod average.
 - **Players**: a profile per player, with how often they started and won as starter, rounds per win, longest win streak, fastest win, decks, results against the pod, and recent games.
+  New players without games yet can be listed in `newcomers` in `js/config.js` (name, picture, caption): they get a profile with just their picture, in colour, until their first game is imported.
 - **Commanders**: every commander with at least `minCommanderTableGames` games (2 by default, in `js/config.js`), sorted by winrate, with pilots, and average game time. Below it, the 10 most-played commanders with each one's arch-nemesis (the opposing commander that beat it most often) and best chance against (the opposing commander it beat in the largest share of at least `minMatchupGames` shared games, set in `js/config.js`).
 - **Results**: every game, with rounds, duration, start player, winner, everyone's commander and the Card of the Match.
 

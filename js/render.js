@@ -321,7 +321,20 @@ function lastPlayed(iso) {
 // ---------- Player profile ----------
 export function profile(st, name) {
   const p = st.players.find(x => norm(x.name) === norm(name));
-  const switcher = `<nav class="switcher">${st.players.slice().sort((a, b) => a.name.localeCompare(b.name)).map(x => `<a href="${playerHref(x.name)}" class="${p && x.name === p.name ? 'active' : ''}">${esc(x.name)}</a>`).join('')}</nav>`;
+  // Newcomers (CONFIG.newcomers) are listed until they have played a game.
+  const newcomers = (CONFIG.newcomers || []).filter(n => !st.firstSeen[n.name]);
+  const nc = !p && newcomers.find(n => norm(n.name) === norm(name));
+  const names = [...st.players.map(x => x.name), ...newcomers.map(n => n.name)].sort((a, b) => a.localeCompare(b));
+  const active = p ? p.name : nc ? nc.name : null;
+  const switcher = `<nav class="switcher">${names.map(n => `<a href="${playerHref(n)}" class="${n === active ? 'active' : ''}">${esc(n)}</a>`).join('')}</nav>`;
+  if (nc) return `
+  <div class="page">
+    ${switcher}
+    <section class="newcomer">
+      <h1 class="headline">${esc(nc.name)}</h1>
+      <figure class="photo full"><span class="halftone"><img src="${esc(nc.image)}" alt="${esc(nc.name)}"></span>${nc.caption ? `<figcaption>${inline(nc.caption)}</figcaption>` : ''}</figure>
+    </section>
+  </div>`;
   if (!p) return `<div class="page">${switcher}<p class="small">${esc(name || '')} played no games in this edition.</p></div>`;
 
   const decks = [...p.decks.values()].map(d => ({ ...d, rate: pct(d.wins, d.games), exact: d.wins / d.games }))

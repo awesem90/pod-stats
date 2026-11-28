@@ -23,6 +23,12 @@ export const CONFIG = {
   lastN: 10,                // the "Last N" edition
   frontPageArticles: 12,    // how many of the newest articles the front page shows
 
+  // Players who are in the pod but have no games yet. They get a profile page
+  // (just their picture, in colour) until their first game shows up in pod.json.
+  newcomers: [
+    { name: 'Sam', image: 'assets/players/sam.gif' },
+  ],
+
   // Display
   showArtwork: true,
   showRivalry: true,
