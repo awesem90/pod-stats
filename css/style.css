@@ -326,3 +326,13 @@ a.scry:hover { text-decoration-color: var(--ink); }
 .curve-col:first-child .curve-chance { left: 0; }
 .curve-col:last-child .curve-chance { right: 0; }
 @media (max-width: 520px) { .curve { gap: 4px; } .curve-chance { left: -2px; right: -2px; } .curve-plot { height: 140px; } .curve-bar b { font-size: 11px; } }
+
+/* Phones: a fact list gets two fixed shares of the width, label 40% and value 60%, so a long value wraps
+   inside its own column instead of squeezing the label to one word per line or running over it.
+   Side notes in a value (most obscure, priciest, ...) drop to their own line. */
+@media (max-width: 640px) {
+  .facts, .facts.pairs, .facts.ub { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  .facts dt { padding-right: 8px; }
+  .facts dd { overflow-wrap: anywhere; }
+  .facts dd .small { display: block; font-weight: 400; }
+}

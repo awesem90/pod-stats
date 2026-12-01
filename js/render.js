@@ -292,7 +292,7 @@ export function tidbits(st) {
   const MIN = 3;
   const timedWins = p => p.winList.filter(w => w.rounds).length;
   const awards = [
-    ['Hipster King', award(p => cardsOf(p).hipster, v => `index ${v}`), 'Most obscure commanders: the highest Hipster index (see the player pages).'],
+    ['Hipster King', award(p => cardsOf(p).hipster, v => `most obscure commanders, index ${v}`), 'Most obscure commanders: the highest Hipster index (see the player pages).'],
     ['Deck Collector', award(p => p.decks.size, v => `${v} different commanders`), 'The most different commanders played; partner pairs count as one deck.'],
     ['UB Fanboy', award(p => p.games ? pct(p.ubGames, p.games) : null, v => `${v}% Universes Beyond`), 'Most games with a Universes Beyond commander, as a share of their games.'],
     ['Always at the Table', award(p => p.games, v => `${v} games`), 'The most games played.'],
@@ -385,7 +385,7 @@ function lastPlayed(iso) {
   const now = new Date();
   const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 864e5);
   const ago = days <= 0 ? 'today' : days === 1 ? '1 day ago' : `${days} days ago`;
-  return `${ago} (last play ${String(d).padStart(2, '0')}-${String(m).padStart(2, '0')}-${String(y).slice(2)})`;
+  return `${ago} <span class="nowrap">(last play ${String(d).padStart(2, '0')}-${String(m).padStart(2, '0')}-${String(y).slice(2)})</span>`;
 }
 
 // ---------- Player profile ----------
