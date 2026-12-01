@@ -299,6 +299,19 @@ export function tidbits(st) {
       <dl class="facts awards">${awards.map(([k, v, t]) => `<dt title="${esc(t)}">${k}</dt><dd>${v}</dd>`).join('')}</dl>
     </section>`;
 
+  // The ten most common creature types among the commanders, with the commanders behind each.
+  const typesTable = st.creatureTypes.length ? `
+    <section>
+      ${sectionHead('Creature types', '<span class="small">top 10 among our commanders</span>')}
+      <p class="small">Ranked by how many different commanders share the type. A deck counts once per type, even when both partners have it.</p>
+      <table class="agate types-table">
+        <thead><tr><th>#</th><th class="l">Type</th><th title="Different commanders">Cmdrs</th><th title="Games">G</th><th title="Wins">W</th><th>%</th><th class="l opt">Commanders</th></tr></thead>
+        <tbody>${st.creatureTypes.map((t, i) => `<tr><td>${i + 1}</td><td class="l"><span class="cmd-name">${esc(t.type)}</span></td>
+          <td class="b">${t.commanders.length}</td><td>${t.games}</td><td>${t.wins}</td><td class="b">${t.rate}</td>
+          <td class="l opt small">${t.commanders.map(n => esc(shortName([n]))).join(', ')}</td></tr>`).join('')}</tbody>
+      </table>
+    </section>` : '';
+
   return `
   <div class="page">
     <p class="kicker">Tidbits · ${st.range === 'all' ? 'all games' : st.range === 'last10' ? 'the last ' + st.games.length + ' games' : 'season ' + st.season}</p>
@@ -330,6 +343,8 @@ export function tidbits(st) {
     ${curveChart}
 
     ${matchupTable(st)}
+
+    ${typesTable}
 
     ${odd}
 

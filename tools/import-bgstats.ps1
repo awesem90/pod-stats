@@ -116,7 +116,8 @@ for ($i = 0; $i -lt $unknown.Count; $i += 15) {
   Start-Sleep -Milliseconds 150
 }
 
-# Commander numbers for the Hipster index, the price tag and the mana value chart: mana value (cmc),
+# Commander numbers for the Hipster index, the price tag, the mana value chart and the creature types:
+# type line (type), mana value (cmc),
 # EDHREC rank (edhrec) and price in euros (eur). Prices and ranks move, so every run looks them up again.
 # prefer:eur-low picks each card's cheapest paper printing, so a pricey Secret Lair doesn't set the price.
 $cmdNames = @($plays | ForEach-Object { $_.seats | ForEach-Object { $_.commanders } } | ForEach-Object { $cards[$_.ToLower()] } |
@@ -137,6 +138,7 @@ for ($i = 0; $i -lt $cmdNames.Count; $i += 15) {
     $f = $found[$c['name'].ToLower()]
     if (-not $f) { continue }
     $c['cmc'] = [int]$f.cmc
+    $c['type'] = ($f.type_line -split ' // ')[0]
     $c['edhrec'] = $(if ($f.edhrec_rank) { [int]$f.edhrec_rank } else { $null })
     $eur = $(if ($f.prices.eur) { $f.prices.eur } else { $f.prices.eur_foil })
     $c['eur'] = $(if ($eur) { [double]::Parse($eur, [Globalization.CultureInfo]::InvariantCulture) } else { $null })

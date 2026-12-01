@@ -240,6 +240,7 @@ export function computeStats(allGames, { range, season }) {
     ub: universesBeyond(games),
     cotm: cardsOfTheMatch(games),
     curve: manaCurve(games),
+    creatureTypes: creatureTypes(games),
     // Each player's most recent game, over all games whatever the edition.
     lastPlayed: Object.fromEntries(allGames.flatMap(g => g.seats.map(s => [s.player, g.date]))),
     // Each player's longest win streak ever, over all games whatever the edition.
@@ -494,4 +495,30 @@ export function commanderCards(names) {
     priciest: priced.slice().sort((a, b) => b.eur - a.eur)[0] || null,
     priced: priced.length,
   };
+}
+
+// ----- Creature types: the ten most common among the commanders played in this edition -----
+// Taken from each commander's type line (Scryfall, stored by the importer); non-creature commanders
+// such as Backgrounds and Spacecraft have none. A deck counts once per type, even when both partners
+// share it. Ranked by how many different commanders have the type, then games, then win rate.
+const creatureTypesOf = info => {
+  const [front = ''] = String(info?.type || '').split(' // ');
+  const [kinds, subs = ''] = front.split(' — ');
+  return /\bCreature\b/.test(kinds) ? subs.split(/\s+/).filter(Boolean) : [];
+};
+function creatureTypes(games, limit = 10) {
+  const by = new Map();
+  games.forEach(g => g.seats.forEach(s => {
+    const seen = new Set();
+    s.parts.forEach(n => creatureTypesOf(card(n)).forEach(t => {
+      const e = by.get(t) || { type: t, commanders: new Set(), games: 0, wins: 0 };
+      e.commanders.add(n);
+      if (!seen.has(t)) { seen.add(t); e.games++; if (s.win) e.wins++; }
+      by.set(t, e);
+    }));
+  }));
+  return [...by.values()]
+    .map(e => ({ ...e, commanders: [...e.commanders].sort(), rate: pct(e.wins, e.games) }))
+    .sort((a, b) => b.commanders.length - a.commanders.length || b.games - a.games || b.wins / b.games - a.wins / a.games || a.type.localeCompare(b.type))
+    .slice(0, limit);
 }
