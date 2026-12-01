@@ -289,6 +289,8 @@ export function tidbits(st) {
   const awards = [
     ['Hipster King', award(p => cardsOf(p).hipster, v => `index ${v}`), 'Most obscure commanders: the highest Hipster index (see the player pages).'],
     ['UB Fanboy', award(p => p.games ? pct(p.ubGames, p.games) : null, v => `${v}% Universes Beyond`), 'Most games with a Universes Beyond commander, as a share of their games.'],
+    ['Deck Collector', award(p => p.decks.size, v => `${v} different commanders`), 'The most different commanders played; partner pairs count as one deck.'],
+    ['Always at the Table', award(p => p.games, v => `${v} games`), 'The most games played.'],
     ['Big Spender', award(p => { const v = cardsOf(p).price; return v === null ? null : Math.round(v * 100) / 100; }, v => '€' + v.toFixed(2) + ' per commander'), 'The costliest average commander, cheapest paper printing in euros.'],
   ];
   const awardsTable = `
