@@ -329,6 +329,8 @@ export function tidbits(st) {
 
     <section class="tidbits-top">
       <section class="col">
+        ${sectionHead('Key figures')}
+        <dl class="facts pairs">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
         ${sectionHead('Card of the Match')}
         <p class="small">The ten cards voted card of the match most often. Ties go to the most recent vote.</p>
         ${st.cotm.length ? `<table class="agate cotm-table">
@@ -338,8 +340,6 @@ export function tidbits(st) {
             <td class="b">${c.times}</td><td>${shortDate(c.last)} ${c.last.slice(2, 4)}</td></tr>`; }).join('')}</tbody>
         </table>` : '<p class="small">No card of the match recorded in this edition yet.</p>'}
         ${colours.colours}
-        ${sectionHead('Key figures')}
-        <dl class="facts pairs">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
       </section>
       <section class="col rule-left">${colours.combos}
         ${sectionHead('Universes Beyond Commanders')}
