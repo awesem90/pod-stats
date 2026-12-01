@@ -277,21 +277,29 @@ export function tidbits(st) {
       </div>
     </section>` : '';
 
-  // Pod awards. Ties share the title; a player needs a commander with a known rank or price to compete.
-  const award = (score, fmt) => {
+  // Pod awards. Ties share the title; a player whose score is null doesn't compete (no priced or ranked
+  // commander, too few starts or timed wins). low: the lowest score wins instead of the highest.
+  const award = (score, fmt, low = false) => {
     const scored = st.players.map(p => ({ name: p.name, v: score(p) })).filter(x => x.v !== null);
     if (!scored.length) return '—';
-    const top = Math.max(...scored.map(x => x.v));
+    const top = (low ? Math.min : Math.max)(...scored.map(x => x.v));
     const who = scored.filter(x => x.v === top).map(x => `<a href="${playerHref(x.name)}">${esc(x.name)}</a>`);
     return `${who.join(' &amp; ')} <span class="small">(${fmt(top)})</span>`;
   };
   const cardsOf = p => commanderCards([...p.decks.values()].flatMap(d => d.parts));
+  const euro = p => { const v = cardsOf(p).price; return v === null ? null : Math.round(v * 100) / 100; };
+  // At least 3 starts or 3 wins with rounds recorded, so one lucky game doesn't take the title.
+  const MIN = 3;
+  const timedWins = p => p.winList.filter(w => w.rounds).length;
   const awards = [
     ['Hipster King', award(p => cardsOf(p).hipster, v => `index ${v}`), 'Most obscure commanders: the highest Hipster index (see the player pages).'],
-    ['UB Fanboy', award(p => p.games ? pct(p.ubGames, p.games) : null, v => `${v}% Universes Beyond`), 'Most games with a Universes Beyond commander, as a share of their games.'],
     ['Deck Collector', award(p => p.decks.size, v => `${v} different commanders`), 'The most different commanders played; partner pairs count as one deck.'],
+    ['UB Fanboy', award(p => p.games ? pct(p.ubGames, p.games) : null, v => `${v}% Universes Beyond`), 'Most games with a Universes Beyond commander, as a share of their games.'],
     ['Always at the Table', award(p => p.games, v => `${v} games`), 'The most games played.'],
-    ['Big Spender', award(p => { const v = cardsOf(p).price; return v === null ? null : Math.round(v * 100) / 100; }, v => '€' + v.toFixed(2) + ' per commander'), 'The costliest average commander, cheapest paper printing in euros.'],
+    ['Opening Master', award(p => p.starts >= MIN ? pct(p.startWins, p.starts) : null, v => `wins ${v}% when going first`), `The best win rate as start player, with at least ${MIN} starts.`],
+    ['Speed Demon', award(p => timedWins(p) >= MIN ? Math.round(p.winRounds * 10) / 10 : null, v => `wins in ${dec1(v)} rounds on average`, true), `The fewest rounds per win on average, with at least ${MIN} wins where the rounds were recorded.`],
+    ['Big Spender', award(euro, v => '€' + v.toFixed(2) + ' per commander'), 'The costliest average commander, cheapest paper printing in euros.'],
+    ['Penny Pincher', award(euro, v => '€' + v.toFixed(2) + ' per commander', true), 'The cheapest average commander, cheapest paper printing in euros.'],
   ];
   const awardsTable = `
     <section>
@@ -317,6 +325,8 @@ export function tidbits(st) {
     <p class="kicker">Tidbits · ${st.range === 'all' ? 'all games' : st.range === 'last10' ? 'the last ' + st.games.length + ' games' : 'season ' + st.season}</p>
     <h1 class="headline">The Numbers Behind the Pod</h1>
 
+    ${awardsTable}
+
     <section class="tidbits-top">
       <section class="col">
         ${sectionHead('Card of the Match')}
@@ -337,8 +347,6 @@ export function tidbits(st) {
         <dl class="facts ub">${ubFacts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
       </section>
     </section>
-
-    ${awardsTable}
 
     ${curveChart}
 
