@@ -116,6 +116,33 @@ for ($i = 0; $i -lt $unknown.Count; $i += 15) {
   Start-Sleep -Milliseconds 150
 }
 
+# Commander numbers for the Hipster index, the price tag and the mana value chart: mana value (cmc),
+# EDHREC rank (edhrec) and price in euros (eur). Prices and ranks move, so every run looks them up again.
+# prefer:eur-low picks each card's cheapest paper printing, so a pricey Secret Lair doesn't set the price.
+$cmdNames = @($plays | ForEach-Object { $_.seats | ForEach-Object { $_.commanders } } | ForEach-Object { $cards[$_.ToLower()] } |
+  Where-Object { $_ } | ForEach-Object { $_['name'] } | Sort-Object -Unique)
+for ($i = 0; $i -lt $cmdNames.Count; $i += 15) {
+  $batch = $cmdNames[$i..([Math]::Min($i + 14, $cmdNames.Count - 1))]
+  $q = 'game:paper prefer:eur-low (' + (($batch | ForEach-Object { '!"' + $_ + '"' }) -join ' or ') + ')'
+  $url = 'https://api.scryfall.com/cards/search?unique=cards&q=' + [Uri]::EscapeDataString($q)
+  $found = @{}
+  while ($url) {
+    try { $res = Invoke-RestMethod -Uri $url -Headers $headers }
+    catch { Write-Warning "Scryfall had no prices for this batch: $($_.Exception.Message)"; break }
+    foreach ($c in $res.data) { $found[($c.name -split ' // ')[0].ToLower()] = $c }
+    $url = $(if ($res.has_more) { $res.next_page } else { $null })
+    Start-Sleep -Milliseconds 150
+  }
+  foreach ($c in $cards.Values) {
+    $f = $found[$c['name'].ToLower()]
+    if (-not $f) { continue }
+    $c['cmc'] = [int]$f.cmc
+    $c['edhrec'] = $(if ($f.edhrec_rank) { [int]$f.edhrec_rank } else { $null })
+    $eur = $(if ($f.prices.eur) { $f.prices.eur } else { $f.prices.eur_foil })
+    $c['eur'] = $(if ($eur) { [double]::Parse($eur, [Globalization.CultureInfo]::InvariantCulture) } else { $null })
+  }
+}
+
 $data = [ordered]@{
   generated = (Get-Date).ToString('yyyy-MM-dd HH:mm')
   game      = $game.name

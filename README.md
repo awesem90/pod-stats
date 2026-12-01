@@ -19,6 +19,7 @@ The importer:
 - takes the winner(s), start player, rounds, duration and location;
 - takes **Card of the Match** from a `Cotm: <card>` line in the play comments. Other comments are private notes and are **not** published;
 - looks up every card once on Scryfall (art, colour identity, card image) and stores the results in `data/pod.json`. Earlier lookups are reused, so the site makes no API calls at runtime;
+- on every run, looks up each commander's mana value, EDHREC rank and cheapest paper price in euros (Scryfall `prefer:eur-low`), for the Hipster index, the price tag on player pages and the mana value chart on Tidbits;
 - marks Universes Beyond cards (`ub`): a card counts as UB only when every paper printing of it is UB (Scryfall `is:ub`), so Magic cards reprinted in UB products, like Living Death, do not count.
 
 ## Articles

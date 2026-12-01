@@ -1,7 +1,7 @@
 // HTML for every page, set like an old broadsheet. Everything is built from the stats object.
 import { CONFIG } from './config.js';
 import { card, norm } from './data.js';
-import { pct, dec1, fmtStreak, fmtMinutes, shortDate, longDate, monthYear, COLOR_NAME, COMBO_NAME } from './stats.js';
+import { commanderCards, hipster, pct, dec1, fmtStreak, fmtMinutes, shortDate, longDate, monthYear, COLOR_NAME, COMBO_NAME } from './stats.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const playerHref = name => '#/player/' + encodeURIComponent(name);
@@ -258,6 +258,45 @@ export function tidbits(st) {
       </div>
     </section>` : '';
 
+  // Win rate by mana value: a column per mana value, with a dotted line at what luck alone would give.
+  const curve = st.curve;
+  const peak = Math.max(curve.chance, ...curve.columns.map(c => c.rate), 1);
+  // Leave headroom above the tallest column for its label.
+  const scale = v => Math.round(v / Math.max(50, Math.ceil(peak * 1.15 / 10) * 10) * 100);
+  const curveChart = curve.columns.length ? `
+    <section>
+      ${sectionHead('Win rate by mana value')}
+      <p class="small">Each deck counts once, at its commander's mana value (partners: the more expensive one). The dotted line is ${curve.chance}%, what a deck would win by luck alone.</p>
+      <div class="curve" role="img" aria-label="Win rate by commander mana value">
+        ${curve.columns.map(c => `
+        <div class="curve-col${c.games ? '' : ' empty'}">
+          <div class="curve-plot"><span class="curve-chance" style="bottom:${scale(curve.chance)}%"></span><span class="curve-bar" style="height:${c.games ? scale(c.rate) : 0}%"><b>${c.games ? c.rate + '%' : '—'}</b></span></div>
+          <div class="curve-mv">${c.mv}</div>
+          <div class="curve-n small">${c.games ? `${c.wins}/${c.games}` : 'none'}</div>
+        </div>`).join('')}
+      </div>
+    </section>` : '';
+
+  // Pod awards. Ties share the title; a player needs a commander with a known rank or price to compete.
+  const award = (score, fmt) => {
+    const scored = st.players.map(p => ({ name: p.name, v: score(p) })).filter(x => x.v !== null);
+    if (!scored.length) return '—';
+    const top = Math.max(...scored.map(x => x.v));
+    const who = scored.filter(x => x.v === top).map(x => `<a href="${playerHref(x.name)}">${esc(x.name)}</a>`);
+    return `${who.join(' &amp; ')} <span class="small">(${fmt(top)})</span>`;
+  };
+  const cardsOf = p => commanderCards([...p.decks.values()].flatMap(d => d.parts));
+  const awards = [
+    ['Hipster King', award(p => cardsOf(p).hipster, v => `index ${v}`), 'Most obscure commanders: the highest Hipster index (see the player pages).'],
+    ['UB Fanboy', award(p => p.games ? pct(p.ubGames, p.games) : null, v => `${v}% Universes Beyond`), 'Most games with a Universes Beyond commander, as a share of their games.'],
+    ['Big Spender', award(p => { const v = cardsOf(p).price; return v === null ? null : Math.round(v * 100) / 100; }, v => '€' + v.toFixed(2) + ' per commander'), 'The costliest average commander, cheapest paper printing in euros.'],
+  ];
+  const awardsTable = `
+    <section>
+      ${sectionHead('The Pod Awards')}
+      <dl class="facts awards">${awards.map(([k, v, t]) => `<dt title="${esc(t)}">${k}</dt><dd>${v}</dd>`).join('')}</dl>
+    </section>`;
+
   return `
   <div class="page">
     <p class="kicker">Tidbits · ${st.range === 'all' ? 'all games' : st.range === 'last10' ? 'the last ' + st.games.length + ' games' : 'season ' + st.season}</p>
@@ -283,6 +322,12 @@ export function tidbits(st) {
         <dl class="facts ub">${ubFacts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
       </section>
     </section>
+
+    ${awardsTable}
+
+    ${curveChart}
+
+    ${matchupTable(st)}
 
     ${odd}
 
@@ -345,6 +390,9 @@ export function profile(st, name) {
   // Colour habits count all of this player's games, whatever the edition (see stats.js).
   const { color: fav, combo, games: allGames } = p.palette;
   const since = st.firstSeen[p.name];
+  // Hipster index and price tag over the distinct commander cards played in this edition (see stats.js).
+  const cc = commanderCards(decks.flatMap(d => d.parts));
+  const eur = v => '€' + v.toFixed(2);
 
   const facts = [
     ['Games', p.games],
@@ -355,6 +403,10 @@ export function profile(st, name) {
     ['Longest win streak ever', st.bestStreakEver[p.name] ? plural(st.bestStreakEver[p.name], 'win') + ' in a row' : '—'],
     ['Fastest win', p.fastest ? `${rounds(p.fastest.rounds)}, ${shortDate(p.fastest.date)}` : '—'],
     ['Best deck', best ? `${esc(best.name)} (${best.rate}%)` : '—'],
+    ['<span title="How obscure this player\'s commanders are, 0 to 100. Each commander scores 100 × √(EDHREC rank ÷ 20,000), capped at 100: a staple scores near 0, rank 5,000 scores 50. The index is the average over every commander played, each counted once.">Hipster index</span>',
+      cc.hipster === null ? '—' : `${cc.hipster} / 100${cc.obscure && cc.ranked > 1 ? ` <span class="small">(most obscure: ${esc(cc.obscure.name)}, ${hipster(cc.obscure.edhrec)})</span>` : ''}`],
+    ['<span title="Average price of this player\'s commander cards, each counted once: the cheapest paper printing on Scryfall, in euros (Cardmarket).">Average commander price</span>',
+      cc.price === null ? '—' : `${eur(cc.price)}${cc.priciest && cc.priced > 1 ? ` <span class="small">(priciest: ${esc(cc.priciest.name)}, ${eur(cc.priciest.eur)})</span>` : ''}`],
     ['Universes Beyond Commander', `${p.ubGames} of ${plural(p.games, 'game')} (${pct(p.ubGames, p.games)}%)`],
     ['Favourite colour', favText(fav, k => `${mana([k])} ${COLOR_NAME[k]}`, allGames)],
     ['Favourite colour combination', favText(combo, comboText, allGames)],
@@ -424,7 +476,6 @@ export function commanders(st) {
       <tbody>${rows || '<tr><td colspan="7">No commanders in this edition.</td></tr>'}</tbody>
     </table>
     <p class="agate-note">G = games, W = wins, AVG Time = average game length. Pod average: ${dec1(st.avg)}%.</p>
-    ${matchupTable(st)}
   </div>`;
 }
 
@@ -447,7 +498,7 @@ function matchupTable(st) {
       <td class="l matchup">${foe(c.prey, c.prey?.wins, 'won')}</td>
     </tr>`).join('');
   return `<section class="matchups">
-    ${sectionHead('The Most Played, and Who They Fear', '<span class="small">top 10 by games</span>')}
+    ${sectionHead('Commander Nemeses', '<span class="small">the 10 most-played commanders</span>')}
     <table class="agate matchups-table">
       <thead><tr><th>#</th><th class="l">Commander</th><th title="Games">G</th><th class="opt" title="Wins">W</th><th>%</th><th class="opt" title="Average game time">AVG Time</th>
         <th class="l">Arch-nemesis</th><th class="l">Best chance against</th></tr></thead>

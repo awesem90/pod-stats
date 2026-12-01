@@ -312,3 +312,17 @@ a.scry:hover { text-decoration-color: var(--ink); }
 .newcomer { max-width: 720px; margin: 0 auto; }
 .newcomer .photo.full .halftone { aspect-ratio: auto; }
 .newcomer .photo.full .halftone img { filter: none; }
+
+/* Win rate by mana value (Tidbits): newsprint columns, hatched like the other bars, with a dotted luck line. */
+.curve { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 10px 0 18px; padding-top: 4px; }
+.curve-plot { position: relative; height: 180px; border-bottom: 1px solid var(--ink); display: flex; align-items: flex-end; justify-content: center; }
+.curve-bar { position: relative; width: min(46px, 70%); border: 1px solid var(--ink); border-bottom: 0; background: repeating-linear-gradient(135deg, var(--ink) 0 1.5px, transparent 1.5px 3.5px); }
+.curve-bar b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); padding-bottom: 3px; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.curve-col.empty .curve-bar b { color: var(--ink-3); font-weight: 400; }
+.curve-mv { text-align: center; font-family: var(--head); font-weight: 700; font-size: 18px; margin-top: 4px; }
+.curve-n { text-align: center; }
+/* The luck line is drawn in every column's plot and bridges the gaps, so it reads as one line. */
+.curve-chance { position: absolute; left: -6px; right: -6px; border-top: 1.5px dotted var(--ink-2); z-index: 1; pointer-events: none; }
+.curve-col:first-child .curve-chance { left: 0; }
+.curve-col:last-child .curve-chance { right: 0; }
+@media (max-width: 520px) { .curve { gap: 4px; } .curve-chance { left: -2px; right: -2px; } .curve-plot { height: 140px; } .curve-bar b { font-size: 11px; } }

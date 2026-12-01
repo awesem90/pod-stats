@@ -1,5 +1,6 @@
 // Every stat is a pure function of (games, range, season).
 import { CONFIG } from './config.js';
+import { card } from './data.js';
 
 export const pct = (w, g) => g ? Math.round(w / g * 100) : 0;
 export const dec1 = v => v.toFixed(1);
@@ -238,6 +239,7 @@ export function computeStats(allGames, { range, season }) {
     colourStandings: colourStandings(games),
     ub: universesBeyond(games),
     cotm: cardsOfTheMatch(games),
+    curve: manaCurve(games),
     // Each player's most recent game, over all games whatever the edition.
     lastPlayed: Object.fromEntries(allGames.flatMap(g => g.seats.map(s => [s.player, g.date]))),
     // Each player's longest win streak ever, over all games whatever the edition.
@@ -445,4 +447,51 @@ function cardsOfTheMatch(games, limit = 10) {
     c.order = i;   // games are in date order, so a higher index is a later game
   });
   return Object.values(cards).sort((a, b) => b.times - a.times || b.order - a.order).slice(0, limit);
+}
+
+// ----- Mana curve: win rate by the commander's mana value (Scryfall cmc, stored by the importer) -----
+// A seat counts once, at the mana value of its most expensive commander (partners: the pricier half).
+// Every mana value from 0 up to the highest in this edition gets a column, played or not.
+// chance: what a deck would win by luck alone, one in (players at the table), averaged over the seats.
+function manaCurve(games) {
+  const by = new Map();
+  let seats = 0, luck = 0;
+  games.forEach(g => g.seats.forEach(s => {
+    const mvs = s.parts.map(n => card(n)?.cmc).filter(v => typeof v === 'number');
+    if (!mvs.length) return;
+    const mv = Math.max(...mvs);
+    const b = by.get(mv) || { mv, games: 0, wins: 0 };
+    b.games++; if (s.win) b.wins++;
+    by.set(mv, b);
+    seats++; luck += 100 / g.seats.length;
+  }));
+  if (!by.size) return { columns: [], chance: 0 };
+  const top = Math.max(...by.keys());
+  const columns = [];
+  for (let mv = 0; mv <= top; mv++) {
+    const b = by.get(mv) || { mv, games: 0, wins: 0 };
+    columns.push({ ...b, rate: pct(b.wins, b.games) });
+  }
+  return { columns, chance: Math.round(luck / seats) };
+}
+
+// ----- Hipster index and price tag for a set of commander cards -----
+// Hipster index: 100 × √(EDHREC rank ÷ 20,000), capped at 100. EDHREC ranks every card by how many
+// Commander decks run it, so rank 1 is the most-played card: a staple scores near 0, rank 5,000 scores 50
+// and anything past rank 20,000 scores the full 100. The square root spreads out the popular end.
+export const hipster = rank => Math.min(100, Math.round(100 * Math.sqrt(rank / 20000)));
+
+// Each distinct commander card counts once, however often it was played; partners count separately.
+export function commanderCards(names) {
+  const infos = [...new Set(names)].map(card).filter(Boolean);
+  const ranked = infos.filter(i => typeof i.edhrec === 'number');
+  const priced = infos.filter(i => typeof i.eur === 'number');
+  return {
+    hipster: ranked.length ? Math.round(mean(ranked.map(i => hipster(i.edhrec)))) : null,
+    obscure: ranked.slice().sort((a, b) => b.edhrec - a.edhrec)[0] || null,
+    ranked: ranked.length,
+    price: priced.length ? mean(priced.map(i => i.eur)) : null,
+    priciest: priced.slice().sort((a, b) => b.eur - a.eur)[0] || null,
+    priced: priced.length,
+  };
 }
