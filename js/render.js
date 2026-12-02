@@ -494,7 +494,7 @@ export function commanders(st) {
   <div class="page">
     <p class="kicker">The rankings</p>
     <h1 class="headline">Commander Ranking</h1>
-    <p class="deck">At least 2 games played</p>
+    <p class="deck">Listing all commanders with at least two games played.</p>
     <table class="agate commanders-table">
       <thead><tr><th>#</th><th class="thumb-cell"></th><th class="l">Commander and pilots</th><th title="Games">G</th><th title="Wins">W</th><th>%</th>
         <th title="Average game time">AVG Time</th></tr></thead>
