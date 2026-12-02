@@ -493,8 +493,8 @@ export function commanders(st) {
   return `
   <div class="page">
     <p class="kicker">The rankings</p>
-    <h1 class="headline">The Commanders, From Strongest to Weakest</h1>
-    <p class="deck">The ${shown.length} commanders with at least ${plural(CONFIG.minCommanderTableGames, 'game')} ${scope(st)}, ranked by win rate. Ties go to the deck played most.${hidden ? ` ${plural(hidden, 'commander')} with fewer games ${hidden === 1 ? 'is' : 'are'} left out.` : ''}</p>
+    <h1 class="headline">Commander Ranking</h1>
+    <p class="deck">At least 2 games played</p>
     <table class="agate commanders-table">
       <thead><tr><th>#</th><th class="thumb-cell"></th><th class="l">Commander and pilots</th><th title="Games">G</th><th title="Wins">W</th><th>%</th>
         <th title="Average game time">AVG Time</th></tr></thead>
