@@ -106,8 +106,10 @@ function standingsTable(st) {
 
 // A written game report from data/articles.json.
 // Body items: a string is a paragraph, { quote } a pull quote, { flavor, source } in-world flavour text,
-// { verse: [lines] } one stanza of a poem.
+// { verse: [lines] } one stanza of a poem, { image, caption, imageFit } a picture between the paragraphs.
+const figure = (src, { caption, credit, imageFit, imageFocus } = {}) => `<figure class="photo${imageFit === 'full' ? ' full' : ''}"><span class="halftone"><img src="${esc(src)}" alt="" loading="lazy"${imageFocus ? ` style="object-position:${esc(imageFocus)}"` : ''}></span>${caption || credit ? `<figcaption>${caption ? inline(caption) + ' ' : ''}${credit ? `<span class="credit">${esc(credit)}</span>` : ''}</figcaption>` : ''}</figure>`;
 const bodyItem = b => typeof b === 'string' ? `<p>${inline(b)}</p>`
+  : b.image ? figure(b.image, b)
   : b.verse ? `<p class="verse">${b.verse.map(l => `<span class="line">${inline(l)}</span>`).join('')}</p>`
   : b.flavor ? `<p class="flavor">${inline(b.flavor)}${b.source ? `<cite>${esc(b.source)}</cite>` : ''}</p>`
   : `<p class="pull">${inline(b.quote)}</p>`;
@@ -122,7 +124,7 @@ function report(a, { top = false, wide = false } = {}) {
     ${a.deck ? `<p class="deck">${inline(a.deck)}</p>` : ''}
     ${a.byline ? `<p class="byline">${esc(a.byline)}</p>` : ''}
     <div class="report-body">
-    ${a.image ? `<figure class="photo${a.imageFit === 'full' ? ' full' : ''}"><span class="halftone"><img src="${esc(a.image)}" alt="" loading="lazy"${a.imageFocus ? ` style="object-position:${esc(a.imageFocus)}"` : ''}></span>${a.caption || a.credit ? `<figcaption>${a.caption ? inline(a.caption) + ' ' : ''}${a.credit ? `<span class="credit">${esc(a.credit)}</span>` : ''}</figcaption>` : ''}</figure>` : ''}
+    ${a.image ? figure(a.image, a) : ''}
     <div class="story">${body}</div>
     ${a.numbers?.length ? `<aside class="numbers"><h3>By the numbers</h3><dl>${a.numbers.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></aside>` : ''}
     </div>

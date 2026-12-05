@@ -37,12 +37,12 @@ The front page opens with the written reports from `data/articles.json`, newest 
   "byline": "By our correspondent",
   "image": "assets/articles/2026-10-08-marchesa.jpg",
   "caption": "Photo caption.",
-  "body": ["A paragraph. *Card names* in asterisks become italics.", { "quote": "A pull quote." }, { "flavor": "In-world flavour text.", "source": "Sokka, Tenacious Tactician" }, { "verse": ["A poem stanza,", "one line per entry."] }],
+  "body": ["A paragraph. *Card names* in asterisks become italics.", { "quote": "A pull quote." }, { "flavor": "In-world flavour text.", "source": "Sokka, Tenacious Tactician" }, { "verse": ["A poem stanza,", "one line per entry."] }, { "image": "assets/articles/second-picture.jpg", "caption": "A second picture, between the paragraphs.", "imageFit": "full" }],
   "numbers": [["Board wipes survived", "1"]]
 }
 ```
 
-Put the image in `assets/articles/`, or use a Scryfall art URL. Any size works: the site crops it to the column and prints it in halftone. Optional fields: `imageFit: "full"` (show the whole picture uncropped and in colour, e.g. a comic), `imageFocus` (a CSS position such as `"center 18%"`, to keep a face in the crop) and `credit` (e.g. `"Illustration: Robin Har / Scryfall"`).
+Put the image in `assets/articles/`, or use a Scryfall art URL. Any size works: the site crops it to the column and prints it in halftone. Optional fields: `imageFit: "full"` (show the whole picture uncropped and in colour, e.g. a comic), `imageFocus` (a CSS position such as `"center 18%"`, to keep a face in the crop) and `credit` (e.g. `"Illustration: Robin Har / Scryfall"`). More pictures go in `body` as `{ "image": …, "caption": … }` items, which take the same optional fields.
 
 ## Files
 

@@ -269,7 +269,7 @@ function commanderMatchups(games, commanders, limit = 10) {
       const t = row.get(o.commander) || { name: o.commander, parts: o.parts, games: 0, wins: 0, losses: 0, last: 0 };
       t.games++; t.last = i;
       if (s.win) t.wins++;
-      if (o.win) t.losses++;   // the opponent won the game this commander was in
+      if (o.win && !s.win) t.losses++;   // the opponent won a game this commander lost (a shared win is no defeat)
       row.set(o.commander, t);
     });
   }));
