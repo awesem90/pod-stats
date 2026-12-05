@@ -1,6 +1,38 @@
 {
   "articles": [
     {
+      "id": "2026-12-04-parker-special",
+      "date": "2026-12-04",
+      "time": "23:30",
+      "kicker": "Special report",
+      "headline": "Our Photographer Came for Pictures. He Left With Two Commanders.",
+      "deck": "Peter Parker spent Friday night at Elders with a camera and his famous luck. Two decks did not survive it.",
+      "byline": "By Peter Parker, freelance",
+      "image": "assets/articles/2026-12-04-draw.webp",
+      "imageFit": "full",
+      "caption": "Game one, as photographed by our man in the corner. It is the only usable picture of the night.",
+      "body": [
+        "The Pod Times sent Peter Parker to Elders on Friday to photograph two games of Commander. The brief: take pictures, don’t touch the cards. He managed the first part.",
+        "*Game one: the knight who switched sides.* Mauro went first with *Ingris Stingerquill*, against Patrick’s *Y'shtola, Night's Blessed*, Sem’s *Admiral Brass, Unsinkable* and Toon’s *Ardbert, Warrior of Darkness*.",
+        "The star of the game was *Cecil, Dark Knight*, who grew into a 24/24 with lifelink. Nobody could beat him, and he switched sides more than once, turning the table around each time. In the end he joined the pirates. After seven rounds and 64 minutes, Brass and Ardbert shared the win, the pod’s second draw ever. Cecil was named card of the match, and Parker got eleven photos of his own thumb.",
+        { "flavor": "Half a win is still a win, dearie. Now get that camera out of my face.", "source": "Admiral Brass, Unsinkable" },
+        { "image": "assets/articles/2026-12-04-satoru.webp", "imageFit": "full", "caption": "Game two: Satoru over the fallen Felothar. Our photographer, top right, is the reason Astarion and Y'shtola are only spectators." },
+        "*Game two: Parker Luck strikes.* Mauro brought out *Satoru Umezawa* for the nightcap. Sem switched to *Astarion, the Decadent* and Toon to *Felothar the Steadfast*.",
+        "Then *Parker Luck* hit the table. “That’s not a card,” our photographer said. “That’s a medical condition.” When it went off, it took out Patrick’s Y'shtola and also Astarion, the vampire who had cast it.",
+        { "flavor": "Things have gotta go my way eventually, right?", "source": "Parker Luck" },
+        "That left the ninja against the knight. Parker watched from the corner, the one spot where he couldn’t knock anything over. After thirteen rounds and 114 minutes, the third-longest game on record, Satoru won. Felothar, steadfast to the end, fell over.",
+        "The table voted *Parker Luck* card of the match. Parker called it “the proudest and most embarrassing moment of my career.” He has been booked for next week, on one condition: keep him away from the decks."
+      ],
+      "numbers": [
+        ["Photos taken", "214"],
+        ["Usable photos", "1"],
+        ["Cecil’s size", "24/24, lifelink"],
+        ["Times Cecil switched sides", "a couple"],
+        ["Commanders taken out by Parker Luck", "2, one of them its owner"],
+        ["Game 2 length", "13 rounds, 1h 54m"]
+      ]
+    },
+    {
       "id": "2026-12-04-draw-then-satoru",
       "date": "2026-12-04",
       "time": "21:17",
