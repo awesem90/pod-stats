@@ -1,6 +1,34 @@
 {
   "articles": [
     {
+      "id": "2026-12-10-vorpal-sword",
+      "date": "2026-12-10",
+      "time": "23:00",
+      "kicker": "Game report",
+      "headline": "Snicker-Snack: Vorpal Sword Strikes Twice for Jin Sakai",
+      "deck": "Lennart’s Jace takes the opener, then Bart picks up the sword again. Both of the Ghost of Tsushima’s wins now have the same card of the match.",
+      "byline": "By our correspondent",
+      "image": "https://cards.scryfall.io/art_crop/front/7/a/7adbe69f-326d-4b4f-850f-c57a1860d17c.jpg?1783926486",
+      "imageFocus": "center 40%",
+      "caption": "*Vorpal Sword*, back in Bart’s hands.",
+      "credit": "Illustration: Caio Monteiro / Scryfall",
+      "body": [
+        "Thursday night at Elders saw a four-player table: Bart, Lennart, Raoul and Toon, with two games on the books.",
+        "The first one went to Lennart. His *Jace, Multiverse Architect* beat Bart’s *The First Sliver*, Raoul’s *Brenard, Ginger Sculptor* and Toon’s *The Serpent Society*. The table named *Dack Fayden, Helping Hand* card of the match.",
+        "For the second game, everyone switched decks. Bart brought out *Jin Sakai, Ghost of Tsushima*, against Lennart’s *Koma, World-Eater*, Raoul’s *The Wandering Minstrel* and Toon’s *Lavinia, Azorius Renegade*. Then the samurai picked up his sword.",
+        { "flavor": "The blade remembers every enemy. One more will not trouble it.", "source": "Jin Sakai, Ghost of Tsushima" },
+        "*Vorpal Sword* costs just one black mana and gives its bearer +2/+0 and deathtouch. With enough mana, it does something worse: any player the creature hits in combat simply loses the game. Bart won, and the table named the sword card of the match.",
+        "The pod has seen this before. On 7 August, Jin Sakai beat Jeroen, Patrick and Sem, and that game’s card of the match was also *Vorpal Sword*. The Ghost of Tsushima has now played four games and won two, and the sword was card of the match both times. When it shows up, Jin Sakai is unbeaten. When it doesn’t, he hasn’t won a game.",
+        "For Lennart it was still a good night: his win with Jace brings him to five wins in fourteen games."
+      ],
+      "numbers": [
+        ["Games at Elders", "2"],
+        ["Jin Sakai’s record", "2 wins in 4 games"],
+        ["Jin Sakai wins without the sword", "0"],
+        ["Times Vorpal Sword was card of the match", "2"]
+      ]
+    },
+    {
       "id": "2026-12-04-parker-special",
       "date": "2026-12-04",
       "time": "23:30",
