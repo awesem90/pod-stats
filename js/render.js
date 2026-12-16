@@ -291,13 +291,14 @@ export function tidbits(st) {
   const MIN = 3;
   const timedWins = p => p.winList.filter(w => w.rounds).length;
   const awards = [
+    ['Always at the Table', award(p => p.games, v => `${v} games`), 'The most games played.'],
     ['Hipster King', award(p => cardsOf(p).hipster, v => `most obscure commanders, index ${v}`), 'Most obscure commanders: the highest Hipster index (see the player pages).'],
     ['Deck Collector', award(p => p.decks.size, v => `${v} different commanders`), 'The most different commanders played; partner pairs count as one deck.'],
     ['UB Fanboy', award(p => p.games ? pct(p.ubGames, p.games) : null, v => `${v}% Universes Beyond`), 'Most games with a Universes Beyond commander, as a share of their games.'],
-    ['Always at the Table', award(p => p.games, v => `${v} games`), 'The most games played.'],
+    ['The Threat', award(p => p.qualified ? p.exact : null, v => `wins ${Math.round(v)}% of their games`), `The best win rate, among players with at least ${st.minGames} games (the same minimum as the standings).`],
+    ['Opening Master', award(p => p.starts >= MIN ? pct(p.startWins, p.starts) : null, v => `wins ${v}% when going first`), `The best win rate as start player, with at least ${MIN} starts.`],
     ['Craziest Streaker', award(p => p.bestStreak || null, v => `${v} wins in a row`), 'The longest run of wins in a row in this edition.'],
     ['cEDH Student', award(p => p.fastest ? p.fastest.rounds : null, v => `won in ${rounds(v)}`, true), 'The fastest win: the fewest rounds in one game, where the rounds were recorded.'],
-    ['Opening Master', award(p => p.starts >= MIN ? pct(p.startWins, p.starts) : null, v => `wins ${v}% when going first`), `The best win rate as start player, with at least ${MIN} starts.`],
     ['Speed Demon', award(p => timedWins(p) >= MIN ? Math.round(p.winRounds * 10) / 10 : null, v => `wins in ${dec1(v)} rounds on average`, true), `The fewest rounds per win on average, with at least ${MIN} wins where the rounds were recorded.`],
     ['Big Spender', award(euro, v => '€' + v.toFixed(2) + ' per commander'), 'The costliest average commander, cheapest paper printing in euros.'],
     ['Penny Pincher', award(euro, v => '€' + v.toFixed(2) + ' per commander', true), 'The cheapest average commander, cheapest paper printing in euros.'],
