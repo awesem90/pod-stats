@@ -193,7 +193,6 @@ function colourTables(cs) {
 
 // ---------- Tidbits: standings, colours, figures, rivalries and oddities ----------
 export function tidbits(st) {
-  const fw = st.fastestWin;
   const colours = colourTables(st.colourStandings);
 
   const facts = [
@@ -204,7 +203,6 @@ export function tidbits(st) {
     ['Average rounds', st.roundGames ? dec1(st.avgRounds) : '—'],
     ['Average length', st.avgMinutes ? fmtMinutes(st.avgMinutes) : '—'],
     ['Start player wins', st.starterGames ? `${st.starterRate}%` : '—'],
-    ['Fastest win', fw ? `${rounds(fw.rounds)} (${esc(fw.player)})` : '—'],
     ['Longest game', st.longestGame ? `${fmtMinutes(st.longestGame.minutes)} (${shortDate(st.longestGame.date)})` : '—'],
   ];
 
@@ -298,6 +296,7 @@ export function tidbits(st) {
     ['UB Fanboy', award(p => p.games ? pct(p.ubGames, p.games) : null, v => `${v}% Universes Beyond`), 'Most games with a Universes Beyond commander, as a share of their games.'],
     ['Always at the Table', award(p => p.games, v => `${v} games`), 'The most games played.'],
     ['Craziest Streaker', award(p => p.bestStreak || null, v => `${v} wins in a row`), 'The longest run of wins in a row in this edition.'],
+    ['cEDH Student', award(p => p.fastest ? p.fastest.rounds : null, v => `won in ${rounds(v)}`, true), 'The fastest win: the fewest rounds in one game, where the rounds were recorded.'],
     ['Opening Master', award(p => p.starts >= MIN ? pct(p.startWins, p.starts) : null, v => `wins ${v}% when going first`), `The best win rate as start player, with at least ${MIN} starts.`],
     ['Speed Demon', award(p => timedWins(p) >= MIN ? Math.round(p.winRounds * 10) / 10 : null, v => `wins in ${dec1(v)} rounds on average`, true), `The fewest rounds per win on average, with at least ${MIN} wins where the rounds were recorded.`],
     ['Big Spender', award(euro, v => '€' + v.toFixed(2) + ' per commander'), 'The costliest average commander, cheapest paper printing in euros.'],
