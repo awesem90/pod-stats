@@ -204,7 +204,6 @@ export function tidbits(st) {
     ['Average rounds', st.roundGames ? dec1(st.avgRounds) : '—'],
     ['Average length', st.avgMinutes ? fmtMinutes(st.avgMinutes) : '—'],
     ['Start player wins', st.starterGames ? `${st.starterRate}%` : '—'],
-    ['Longest win streak', st.longest ? `${st.longest.streak} (${esc(st.longest.name)})` : '—'],
     ['Fastest win', fw ? `${rounds(fw.rounds)} (${esc(fw.player)})` : '—'],
     ['Longest game', st.longestGame ? `${fmtMinutes(st.longestGame.minutes)} (${shortDate(st.longestGame.date)})` : '—'],
   ];
@@ -298,6 +297,7 @@ export function tidbits(st) {
     ['Deck Collector', award(p => p.decks.size, v => `${v} different commanders`), 'The most different commanders played; partner pairs count as one deck.'],
     ['UB Fanboy', award(p => p.games ? pct(p.ubGames, p.games) : null, v => `${v}% Universes Beyond`), 'Most games with a Universes Beyond commander, as a share of their games.'],
     ['Always at the Table', award(p => p.games, v => `${v} games`), 'The most games played.'],
+    ['Craziest Streaker', award(p => p.bestStreak || null, v => `${v} wins in a row`), 'The longest run of wins in a row in this edition.'],
     ['Opening Master', award(p => p.starts >= MIN ? pct(p.startWins, p.starts) : null, v => `wins ${v}% when going first`), `The best win rate as start player, with at least ${MIN} starts.`],
     ['Speed Demon', award(p => timedWins(p) >= MIN ? Math.round(p.winRounds * 10) / 10 : null, v => `wins in ${dec1(v)} rounds on average`, true), `The fewest rounds per win on average, with at least ${MIN} wins where the rounds were recorded.`],
     ['Big Spender', award(euro, v => '€' + v.toFixed(2) + ' per commander'), 'The costliest average commander, cheapest paper printing in euros.'],
