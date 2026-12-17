@@ -68,7 +68,7 @@ Put the image in `assets/articles/`, or use a Scryfall art URL. Any size works: 
 - **Commanders**: every commander with at least `minCommanderTableGames` games (2 by default, in `js/config.js`), sorted by winrate, with pilots, and average game time. Below it, the 10 most-played commanders with each one's arch-nemesis (the opposing commander that beat it most often) and best chance against (the opposing commander it beat in the largest share of at least `minMatchupGames` shared games, set in `js/config.js`).
 - **Results**: every game, with rounds, duration, start player, winner, everyone's commander and the Card of the Match.
 
-The edition switch in the masthead (*All games · Season 2026 · Season 2025 · … · Last 10*, one button per season, newest first) is remembered per page. Players, Commanders and Tidbits start on *All games*; Results starts on the current season; the Front Page has no edition switch (`DEFAULT_RANGE` in `js/app.js`). A player needs at least a quarter of the edition's games for a rank (`minGamesShare` in `js/config.js`); players below that are listed without one.
+The edition switch in the masthead (*All games · Season 2026 · Season 2025 · … · Last 10*, one button per season, newest first) is remembered per page. Players, Commanders and Tidbits start on *All games*; Results starts on the current season; the Front Page has no edition switch (`DEFAULT_RANGE` in `js/app.js`). A player needs at least 15% of the edition's games for a rank (`minGamesShare` in `js/config.js`); players below that are listed without one.
 
 ## Hosting
 
