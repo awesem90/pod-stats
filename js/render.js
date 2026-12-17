@@ -439,6 +439,8 @@ export function profile(st, name) {
     ['Favourite colour combination', favText(combo, comboText, allGames)],
   ];
 
+  const link = (CONFIG.playerLinks || {})[p.name];
+
   const vs = st.matrix.find(r => r.name === p.name).cells.filter(c => c && c.games).sort((a, b) => b.rate - a.rate);
 
   const log = p.log.slice(-8).reverse().map(({ game, seat }) => `
@@ -451,6 +453,7 @@ export function profile(st, name) {
     <section class="front">
       <article class="lead-story">
         <p class="kicker">Player profile</p>
+        ${link ? `<p class="player-link"><a href="${esc(link.url)}" target="_blank" rel="noopener">${esc(link.label)} →</a></p>` : ''}
         <h1 class="headline">${esc(p.name)}</h1>
         ${since ? `<p class="deck">Playing since ${monthYear(since)}.</p>` : ''}
         <dl class="facts wide">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>

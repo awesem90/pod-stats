@@ -29,6 +29,11 @@ export const CONFIG = {
     { name: 'Sam', image: 'assets/players/sam.gif' },
   ],
 
+  // Links shown under "Player profile" on a player's page, e.g. their deck folder.
+  playerLinks: {
+    Sem: { label: 'Decks on Archidekt', url: 'https://archidekt.com/folders/1384900' },
+  },
+
   // Display
   showArtwork: true,
   showRivalry: true,
